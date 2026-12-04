@@ -1,0 +1,11 @@
+class Solution:
+    def discountPrices(self, sentence: str, discount: int) -> str:
+        words = sentence.split(" ")
+        factor = 1 - discount / 100
+        
+        for i, word in enumerate(words):
+            if word.startswith("$") and word[1:].isdigit():
+                discounted = int(word[1:]) * factor
+                words[i] = f"${discounted:.2f}"
+                
+        return " ".join(words)
