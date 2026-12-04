@@ -1,0 +1,43 @@
+from collections import defaultdict
+import heapq
+
+
+class Twitter:
+
+    def __init__(self):
+        self.time = 0
+        self.tweets = defaultdict(list)      # userId -> list of (time, tweetId)
+        self.following = defaultdict(set)    # followerId -> set of followeeIds
+
+    def postTweet(self, userId: int, tweetId: int) -> None:
+        self.tweets[userId].append((self.time, tweetId))
+        self.time -= 1
+
+    def getNewsFeed(self, userId: int) -> list[int]:
+        res = []
+        minHeap = []
+
+        # Include the user's own tweets alongside everyone they follow
+        users = self.following[userId] | {userId}
+
+        for uid in users:
+            if self.tweets[uid]:
+                idx = len(self.tweets[uid]) - 1
+                time, tweetId = self.tweets[uid][idx]
+                heapq.heappush(minHeap, (time, tweetId, uid, idx - 1))
+
+        while minHeap and len(res) < 10:
+            time, tweetId, uid, next_idx = heapq.heappop(minHeap)
+            res.append(tweetId)
+            if next_idx >= 0:
+                prev_time, prev_tweetId = self.tweets[uid][next_idx]
+                heapq.heappush(minHeap, (prev_time, prev_tweetId, uid, next_idx - 1))
+
+        return res
+
+    def follow(self, followerId: int, followeeId: int) -> None:
+        if followerId != followeeId:
+            self.following[followerId].add(followeeId)
+
+    def unfollow(self, followerId: int, followeeId: int) -> None:
+        self.following[followerId].discard(followeeId)
